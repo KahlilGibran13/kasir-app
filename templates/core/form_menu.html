@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ action }} Menu{% endblock %}
+{% block topbar_title %}{{ action }} Menu{% endblock %}
+
+{% block content %}
+<div style="max-width:560px;">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+    <a href="{% url 'kelola_menu' %}" class="btn btn-secondary btn-sm">← Kembali</a>
+    <h1 style="font-size:20px;font-weight:700;">{{ action }} Menu</h1>
+  </div>
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Nama Menu *</label>
+        <input type="text" name="nama" value="{{ menu.nama|default:'' }}" placeholder="Contoh: Nasi Goreng Spesial" required>
+      </div>
+      <div class="form-group">
+        <label>Harga (Rp) *</label>
+        <input type="number" name="harga" value="{{ menu.harga|default:'' }}" placeholder="15000" required min="0">
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <select name="kategori">
+          <option value="">-- Pilih Kategori --</option>
+          {% for k in kategoris %}
+          <option value="{{ k.id }}" {% if menu.kategori_id == k.id %}selected{% endif %}>{{ k.icon }} {{ k.nama }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Gambar Menu</label>
+        <input type="file" name="gambar" accept="image/*">
+        {% if menu.gambar %}
+        <div style="margin-top:10px;">
+          <img src="{{ menu.gambar.url }}" style="width:100px;height:70px;object-fit:cover;border-radius:8px;">
+          <p style="font-size:12px;color:#8888aa;margin-top:4px;">Gambar saat ini</p>
+        </div>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label>Deskripsi</label>
+        <textarea name="deskripsi" rows="3" placeholder="Deskripsi singkat menu...">{{ menu.deskripsi|default:'' }}</textarea>
+      </div>
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" name="tersedia" id="tersedia" {% if menu.tersedia or not menu %}checked{% endif %}>
+          <label for="tersedia" style="margin:0;color:var(--text);font-size:14px;">Menu tersedia untuk dijual</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button type="submit" class="btn btn-primary">💾 Simpan Menu</button>
+        <a href="{% url 'kelola_menu' %}" class="btn btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

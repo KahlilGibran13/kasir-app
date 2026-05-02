@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% block title %}Kelola Menu — KasirPro{% endblock %}
+{% block topbar_title %}🍽️ Kelola Menu{% endblock %}
+
+{% block extra_css %}
+<style>
+.menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:20px; }
+.menu-card { background:#1a1a2e; border:1px solid rgba(255,255,255,.08); border-radius:14px; overflow:hidden; transition:.2s; }
+.menu-card:hover { border-color:rgba(233,69,96,.4); transform:translateY(-2px); }
+.menu-img { width:100%; height:140px; object-fit:cover; background:rgba(255,255,255,.05); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.menu-img img { width:100%; height:100%; object-fit:cover; }
+.menu-info { padding:14px; }
+.menu-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+.menu-price { color:#f5a623; font-weight:700; font-size:15px; font-family:'Space Grotesk',sans-serif; }
+.menu-kat { display:inline-block; background:rgba(233,69,96,.15); color:#e94560; border-radius:20px; padding:2px 10px; font-size:11px; font-weight:600; margin-top:6px; }
+.menu-actions { display:flex; gap:6px; margin-top:12px; }
+.status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.status-dot.on { background:#2ecc71; }
+.status-dot.off { background:#e74c3c; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+  <div>
+    <h1 style="font-size:22px;font-weight:700;">Kelola Menu</h1>
+    <p style="color:#8888aa;font-size:13px;margin-top:4px;">{{ menus.count }} menu terdaftar</p>
+  </div>
+  <a href="{% url 'tambah_menu' %}" class="btn btn-primary">+ Tambah Menu Baru</a>
+</div>
+
+<div class="menu-grid">
+  {% for menu in menus %}
+  <div class="menu-card">
+    <div class="menu-img">
+      {% if menu.gambar %}
+      <img src="{{ menu.gambar.url }}" alt="{{ menu.nama }}">
+      {% else %}
+      🍽️
+      {% endif %}
+    </div>
+    <div class="menu-info">
+      <div class="menu-name">{{ menu.nama }}</div>
+      <div class="menu-price">Rp {{ menu.harga|floatformat:0 }}</div>
+      <div>
+        {% if menu.kategori %}<span class="menu-kat">{{ menu.kategori.icon }} {{ menu.kategori.nama }}</span>{% endif %}
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#8888aa;">
+        <span class="status-dot {% if menu.tersedia %}on{% else %}off{% endif %}"></span>
+        {% if menu.tersedia %}Tersedia{% else %}Tidak Tersedia{% endif %}
+      </div>
+      <div class="menu-actions">
+        <a href="{% url 'edit_menu' menu.pk %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+        <a href="{% url 'hapus_menu' menu.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Hapus menu {{ menu.nama }}?')">🗑️</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div style="grid-column:1/-1;text-align:center;padding:60px;color:#8888aa;">
+    <div style="font-size:48px;margin-bottom:12px;">🍽️</div>
+    <p>Belum ada menu. <a href="{% url 'tambah_menu' %}" style="color:#e94560;">Tambah sekarang</a></p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

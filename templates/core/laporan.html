@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+{% block title %}Laporan Transaksi{% endblock %}
+{% block topbar_title %}📋 Laporan Transaksi{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+  <div>
+    <h1 style="font-size:22px;font-weight:700;">Laporan Transaksi</h1>
+    <p style="color:#8888aa;font-size:13px;margin-top:4px;">{{ transaksis.count }} total transaksi</p>
+  </div>
+  <div class="stat-card" style="padding:14px 20px; background: #1a1a2e; border-radius: 12px; border: 1px solid #303050;">
+    <div class="stat-label" style="color: #8888aa; font-size: 12px;">Total Pendapatan</div>
+    <div style="font-size:20px;font-weight:700;color:#f5a623;font-family:'Space Grotesk',sans-serif;">Rp {{ total|floatformat:0 }}</div>
+  </div>
+</div>
+
+<div class="card" style="background: #1a1a2e; border-radius: 12px; overflow: hidden; border: 1px solid #303050;">
+  <div class="table-wrap" style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; color: #e0e0e0;">
+      <thead>
+        <tr style="background: #16213e; text-align: left;">
+          <th style="padding: 15px;">#</th>
+          <th style="padding: 15px;">No. Transaksi</th>
+          <th style="padding: 15px;">Kasir</th>
+          <th style="padding: 15px;">Item</th>
+          <th style="padding: 15px;">Total</th>
+          <th style="padding: 15px;">Bayar</th>
+          <th style="padding: 15px;">Kembalian</th>
+          <th style="padding: 15px;">Status</th>
+          <th style="padding: 15px;">Tanggal</th>
+          <th style="padding: 15px; text-align: center;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transaksis %}
+        <tr style="border-bottom: 1px solid #303050;">
+          <td style="padding: 15px; color:#8888aa;">{{ forloop.counter }}</td>
+          <td style="padding: 15px; font-family:monospace; color:#f5a623; font-weight:700;">{{ t.nomor_transaksi }}</td>
+          <td style="padding: 15px;">{{ t.kasir.username|default:"-" }}</td>
+          <td style="padding: 15px;">
+            {% for item in t.items.all %}
+            <div style="font-size:11px; color: #ccc;">• {{ item.nama_menu }} (x{{ item.jumlah }})</div>
+            {% endfor %}
+          </td>
+          <td style="padding: 15px; font-weight:700;">Rp {{ t.total|floatformat:0 }}</td>
+          <td style="padding: 15px;">Rp {{ t.bayar|floatformat:0 }}</td>
+          <td style="padding: 15px; color:#2ecc71;">Rp {{ t.kembalian|floatformat:0 }}</td>
+          <td style="padding: 15px;">
+              <span style="padding: 4px 8px; border-radius: 4px; font-size: 10px; background: {% if t.status == 'selesai' %}#2ecc7122; color: #2ecc71;{% else %}#e9456022; color: #e94560;{% endif %}">
+                  {{ t.status|upper }}
+              </span>
+          </td>
+          <td style="padding: 15px; color:#8888aa; font-size:12px;">{{ t.tanggal|date:"d M Y H:i" }}</td>
+          <td style="padding: 15px; text-align: center; white-space: nowrap;">
+            <a href="{% url 'struk_transaksi' t.pk %}" style="text-decoration: none; background: #4ecca3; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; margin-right: 5px;" target="_blank">Struk</a>
+            
+            <a href="{% url 'hapus_transaksi' t.pk %}" 
+               onclick="return confirm('Yakin hapus transaksi {{ t.nomor_transaksi }}?')"
+               style="text-decoration: none; background: #e94560; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px;">
+               Hapus
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="10" style="text-align:center; color:#8888aa; padding:40px;">Belum ada transaksi</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

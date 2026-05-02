@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Struk #{{ transaksi.nomor_transaksi }}</title>
+<style>
+/* Reset dasar untuk printer */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { 
+    font-family: 'Courier New', monospace; 
+    background:#fff; 
+    color:#111; 
+    width: 100%;
+}
+
+.struk-wrap { 
+    max-width: 300px; /* Ukuran standar kertas thermal 58mm/80mm */
+    margin: 0 auto; 
+    padding: 10px; 
+    page-break-inside: avoid; /* Mencegah terpotong ke halaman 2 */
+}
+
+.header { text-align:center; margin-bottom:12px; }
+.header h2 { font-size:18px; font-weight:900; letter-spacing:1px; }
+.header p { font-size:10px; color:#333; margin-top:2px; }
+
+.divider { border:none; border-top:1px dashed #000; margin:8px 0; }
+
+.info-row { display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px; }
+.items-table { width:100%; font-size:11px; border-collapse: collapse; margin:8px 0; }
+.items-table th { text-align:left; font-weight:700; padding:4px 0; border-bottom:1px solid #000; }
+.items-table td { padding:4px 0; vertical-align:top; }
+.items-table .right { text-align:right; }
+
+.total-section { margin-top:5px; }
+.total-row { display:flex; justify-content:space-between; font-size:12px; padding:2px 0; }
+.grand-total { font-size:14px; font-weight:900; border-top:1px double #000; padding-top:6px; margin-top:6px; }
+
+.footer { text-align:center; margin-top:15px; font-size:10px; }
+.badge-struk { 
+    display:inline-block; 
+    border: 1px solid #000; 
+    padding:2px 8px; 
+    font-size:10px; 
+    font-weight:700; 
+    margin:5px 0; 
+}
+
+/* Tombol Aksi (Hanya muncul di layar) */
+.btn-actions { 
+    display:flex; 
+    gap:8px; 
+    padding:16px; 
+    background:#f9f9f9; 
+    border-top:1px solid #eee; 
+    position: sticky;
+    bottom: 0;
+}
+.btn-print { flex:1; background:#111; color:#fff; border:none; border-radius:6px; padding:10px; font-weight:700; cursor:pointer; }
+.btn-close { flex:1; background:#ddd; color:#111; border:none; border-radius:6px; padding:10px; font-weight:700; cursor:pointer; }
+
+/* PERBAIKAN UTAMA: CSS KHUSUS CETAK */
+@media print {
+    @page { 
+        margin: 0; /* Menghilangkan header/footer bawaan browser */
+    }
+    body { background: #fff; }
+    .btn-actions { display: none !important; } /* Sembunyikan tombol total saat cetak */
+    .struk-wrap { 
+        margin: 0; 
+        padding: 5px; 
+        max-width: 100%; /* Printer thermal akan menyesuaikan otomatis */
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="struk-wrap">
+    <div class="header">
+        <div style="font-size:24px;"></div>
+        <h2>AYIBY</h2>
+        <p>Jl. Lintas Sumbawa Bima, UD Arini, Lape.</p>
+    </div>
+
+    <div class="info-row"><span>No:</span><span style="font-weight:700;">{{ transaksi.nomor_transaksi }}</span></div>
+    <div class="info-row"><span>Tgl:</span><span>{{ transaksi.tanggal|date:"d/m/y H:i" }}</span></div>
+    <div class="info-row"><span>Ksr:</span><span>{{ transaksi.kasir.username|default:"-" }}</span></div>
+    
+    <hr class="divider">
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>Menu</th>
+                <th class="right">Qty</th>
+                <th class="right">Sub</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in transaksi.items.all %}
+            <tr>
+                <td>{{ item.nama_menu }}</td>
+                <td class="right">{{ item.jumlah }}</td>
+                <td class="right">{{ item.subtotal|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr class="divider">
+
+    <div class="total-section">
+        <div class="total-row"><span>Subtotal</span><span>{{ transaksi.total|floatformat:0 }}</span></div>
+        <div class="total-row grand-total"><span>TOTAL</span><span>Rp {{ transaksi.total|floatformat:0 }}</span></div>
+        <div class="total-row" style="margin-top:4px;"><span>Bayar</span><span>{{ transaksi.bayar|floatformat:0 }}</span></div>
+        <div class="total-row"><span>Kembali</span><span>{{ transaksi.kembalian|floatformat:0 }}</span></div>
+    </div>
+
+    <div class="footer">
+        <div class="badge-struk">{{ transaksi.get_status_display|upper }}</div>
+        <p>Terima Kasih!</p>
+    </div>
+</div>
+
+<div class="btn-actions">
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak</button>
+    <button class="btn-close" onclick="handleClose()">✕ Tutup</button>
+</div>
+
+<script>
+function handleClose() {
+    // Jika dibuka di window baru (popup)
+    if (window.opener || window.history.length === 1) {
+        window.close();
+    } else {
+        // Jika dibuka di dalam modal (iframe)
+        try {
+            if (parent && typeof parent.tutupStruk === 'function') {
+                parent.tutupStruk();
+            } else {
+                // Fallback jika tidak ada fungsi parent
+                document.body.style.display = 'none';
+                window.location.reload(); 
+            }
+        } catch(e) {
+            console.log("Gagal menutup lewat parent:", e);
+        }
+    }
+}
+</script>
+</body>
+</html>
